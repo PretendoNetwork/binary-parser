@@ -1,5 +1,5 @@
-import { Buffer } from 'node:buffer';
 import { BitStream } from 'bit-buffer';
+import { getLengthFromValueOrFieldName } from '@/util';
 import BitsFieldCommand from '@/field-commands/bits';
 import BooleanBitFieldCommand from '@/field-commands/boolean-bit';
 import IntFieldCommand from '@/field-commands/int';
@@ -866,8 +866,12 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Raw binary data to parse with the current structure
 	 * @returns Object of parsed data
 	 */
-	public parse(data: Buffer): Prettify<T> {
-		const stream = new BitStream(data.buffer as ArrayBuffer, data.byteOffset, data.byteLength); // TODO - Can this "as" be removed?
+	public parse(data: Buffer | Uint8Array): Prettify<T> {
+		if (data.buffer instanceof SharedArrayBuffer) {
+			throw new Error('SharedArrayBuffer is not supported');
+		}
+
+		const stream = new BitStream(data.buffer, data.byteOffset, data.byteLength);
 		const result: Record<string, unknown> = {};
 		let latestField: {
 			name: string;
@@ -951,7 +955,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Raw binary data to parse with the current structure
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
-	public safeParse(data: Buffer): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
+	public safeParse(data: Buffer | Uint8Array): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
 		try {
 			return {
 				success: true,
@@ -971,9 +975,20 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Object of parsed data to be coded
 	 * @returns Encoded data
 	 */
-	public encode(parsed: Prettify<T>): Buffer {
-		const out = Buffer.alloc(this.size());
-		const stream = new BitStream(out, out.byteOffset, out.byteLength);
+	public encode(parsed: Prettify<T>): Uint8Array {
+		// * Since some fields reference other fields for their size, just calling `size()` won't work here
+		// * as the bit lengths can't be pre-calculated
+		let size = this.size();
+
+		for (const command of this.commands) {
+			// * Grab the length of buffers/strings that reference other fields for their length
+			if ('bits' in command && command.bits === 0 && 'options' in command && command.options && 'length' in command.options) {
+				size += getLengthFromValueOrFieldName(command.options.length, parsed, 'BINARY_PARSER_ENCODER_LENGTH_CHECK');
+			}
+		}
+
+		const out = new Uint8Array(size);
+		const stream = new BitStream(out.buffer as ArrayBuffer, out.byteOffset, out.byteLength);
 		const parsedKeys = Object.keys(parsed);
 		let latestField: {
 			name: string;
@@ -1048,7 +1063,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param parsed - Object of parsed data to be coded
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
-	public safeEncode(parsed: Prettify<T>): { success: true; data: Buffer; } | { success: false; error: unknown; } {
+	public safeEncode(parsed: Prettify<T>): { success: true; data: Uint8Array; } | { success: false; error: unknown; } {
 		try {
 			return {
 				success: true,
@@ -1064,6 +1079,12 @@ export class Parser<T extends object = Record<never, never>> {
 
 	/**
 	 * Calculates the byte size based on the given structure
+	 *
+	 * @remarks
+	 *
+	 * If a field uses a `length` option which references another field for it's value,
+	 * such as a `string` or `buffer`, then the value returned by this method will be
+	 * inaccurate as the bit lengths cannot be precomputed.
 	 *
 	 * @returns The number of bytes the structure requires
 	 */
