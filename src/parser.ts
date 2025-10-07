@@ -41,20 +41,20 @@ import { BitStream } from 'bit-buffer';
 // * }
 type Prettify<T> = {
 	[K in keyof T]: T[K];
-} & {}; // eslint-disable-line @typescript-eslint/ban-types
+} & {};
 
 type CommandType =
-	| { type: 'set_endianness'; endianness: 'big' | 'little'; }
-	| { type: 'check_min'; value: number; }
-	| { type: 'check_max'; value: number; }
-	| { type: 'check_range'; min: number; max: number; }
-	| { type: 'custom_validate'; callback: (parsed: any) => void; } // eslint-disable-line @typescript-eslint/no-explicit-any
-	| { type: 'skip'; bits: number; }
-	| BitsFieldCommand
-	| BooleanBitFieldCommand
-	| IntFieldCommand
-	| BufferFieldCommand
-	| StringFieldCommand;
+	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
+	{ type: 'check_min'; value: number; } |
+	{ type: 'check_max'; value: number; } |
+	{ type: 'check_range'; min: number; max: number; } |
+	{ type: 'custom_validate'; callback: (parsed: any) => void; } |
+	{ type: 'skip'; bits: number; } |
+	BitsFieldCommand |
+	BooleanBitFieldCommand |
+	IntFieldCommand |
+	BufferFieldCommand |
+	StringFieldCommand;
 
 type NumberFieldOptions = {
 	min?: number;
@@ -76,7 +76,7 @@ class BitsFieldCommand {
 	public options?: NumberFieldOptions;
 	public bits: number;
 
-	constructor(settings: { name: string; options?: NumberFieldOptions, bits: number; }) {
+	constructor(settings: { name: string; options?: NumberFieldOptions; bits: number; }) {
 		this.name = settings.name;
 		this.options = settings.options;
 		this.bits = settings.bits;
@@ -154,9 +154,21 @@ class IntFieldCommand {
 		const value = parsed[this.name] as number;
 
 		if (this.signed) {
-			this.bits === 8 ? stream.writeInt8(value) : this.bits === 16 ? stream.writeInt16(value) : stream.writeInt32(value);
+			if (this.bits === 8) {
+				stream.writeInt8(value);
+			} else if (this.bits === 16) {
+				stream.writeInt16(value);
+			} else {
+				stream.writeInt32(value);
+			}
 		} else {
-			this.bits === 8 ? stream.writeUint8(value) : this.bits === 16 ? stream.writeUint16(value) : stream.writeUint32(value);
+			if (this.bits === 8) {
+				stream.writeUint8(value);
+			} else if (this.bits === 16) {
+				stream.writeUint16(value);
+			} else {
+				stream.writeUint32(value);
+			}
 		}
 
 		stream.bigEndian = currentEndianness;
@@ -1100,7 +1112,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Raw binary data to parse with the current structure
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
-	public safeParse(data: Buffer): { success: true; data: Prettify<T> } | { success: false; error: unknown } {
+	public safeParse(data: Buffer): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
 		try {
 			return {
 				success: true,
@@ -1197,7 +1209,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param parsed - Object of parsed data to be coded
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
-	public safeEncode(parsed: Prettify<T>): { success: true; data: Buffer } | { success: false; error: unknown } {
+	public safeEncode(parsed: Prettify<T>): { success: true; data: Buffer; } | { success: false; error: unknown; } {
 		try {
 			return {
 				success: true,
