@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-	entry: [ 'src/parser.ts' ],
+	entry: [ 'src/**/*.ts' ],
 	format: [ 'cjs', 'esm' ],
 	dts: true,
 	splitting: false,

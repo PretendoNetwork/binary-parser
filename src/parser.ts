@@ -1,5 +1,14 @@
 import { Buffer } from 'node:buffer';
 import { BitStream } from 'bit-buffer';
+import BitsFieldCommand from '@/field-commands/bits';
+import BooleanBitFieldCommand from '@/field-commands/boolean-bit';
+import IntFieldCommand from '@/field-commands/int';
+import BufferFieldCommand from '@/field-commands/buffer';
+import StringFieldCommand from '@/field-commands/string';
+import type CommandType from '@/types/command-type';
+import type NumberFieldOptions from '@/types/number-field-options';
+import type BufferFieldOptions from '@/types/buffer-field-options';
+import type StringFieldOptions from '@/types/string-field-options';
 
 // * This exists solely because I really like the API of binary-parser, however it has 2 major issues:
 // *
@@ -42,184 +51,6 @@ import { BitStream } from 'bit-buffer';
 type Prettify<T> = {
 	[K in keyof T]: T[K];
 } & {};
-
-type CommandType =
-	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
-	{ type: 'check_min'; value: number; } |
-	{ type: 'check_max'; value: number; } |
-	{ type: 'check_range'; min: number; max: number; } |
-	{ type: 'custom_validate'; callback: (parsed: any) => void; } |
-	{ type: 'skip'; bits: number; } |
-	BitsFieldCommand |
-	BooleanBitFieldCommand |
-	IntFieldCommand |
-	BufferFieldCommand |
-	StringFieldCommand;
-
-type NumberFieldOptions = {
-	min?: number;
-	max?: number;
-};
-
-type BufferFieldOptions = {
-	length: number;
-};
-
-type StringFieldOptions = {
-	length: number;
-	encoding: BufferEncoding;
-};
-
-class BitsFieldCommand {
-	public readonly type = 'bits';
-	public name: string;
-	public options?: NumberFieldOptions;
-	public bits: number;
-
-	constructor(settings: { name: string; options?: NumberFieldOptions; bits: number; }) {
-		this.name = settings.name;
-		this.options = settings.options;
-		this.bits = settings.bits;
-	}
-
-	parse(stream: BitStream): number {
-		return stream.readBits(this.bits);
-	}
-
-	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		stream.writeBits(parsed[this.name] as number, this.bits);
-	}
-}
-
-class BooleanBitFieldCommand {
-	public readonly type = 'boolean_bit';
-	public readonly bits = 1;
-	public name: string;
-
-	constructor(settings: { name: string; }) {
-		this.name = settings.name;
-	}
-
-	parse(stream: BitStream): boolean {
-		return !!stream.readBits(1);
-	}
-
-	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		stream.writeBits(parsed[this.name] ? 1 : 0, 1);
-	}
-}
-
-class IntFieldCommand {
-	public readonly type = 'int';
-	public name: string;
-	public signed: boolean;
-	public endianness: 'current' | 'big' | 'little';
-	public options?: NumberFieldOptions;
-	public bits: 8 | 16 | 32;
-
-	constructor(settings: { name: string; signed: boolean; endianness?: 'current' | 'big' | 'little'; options?: NumberFieldOptions; bits: 8 | 16 | 32; }) {
-		this.name = settings.name;
-		this.signed = settings.signed;
-		this.endianness = settings.endianness || 'current'; // * Only not set for 8 bit numbers, so this doesn't matter
-		this.options = settings.options;
-		this.bits = settings.bits;
-	}
-
-	parse(stream: BitStream): number {
-		const currentEndianness = stream.bigEndian;
-		let value: number;
-
-		if (this.bits !== 8 && this.endianness !== 'current') {
-			stream.bigEndian = this.endianness === 'big' ? true : false;
-		}
-
-		if (this.signed) {
-			value = this.bits === 8 ? stream.readInt8() : this.bits === 16 ? stream.readInt16() : stream.readInt32();
-		} else {
-			value = this.bits === 8 ? stream.readUint8() : this.bits === 16 ? stream.readUint16() : stream.readUint32();
-		}
-
-		stream.bigEndian = currentEndianness;
-
-		return value;
-	}
-
-	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		const currentEndianness = stream.bigEndian;
-
-		if (this.bits !== 8 && this.endianness !== 'current') {
-			stream.bigEndian = this.endianness === 'big' ? true : false;
-		}
-
-		const value = parsed[this.name] as number;
-
-		if (this.signed) {
-			if (this.bits === 8) {
-				stream.writeInt8(value);
-			} else if (this.bits === 16) {
-				stream.writeInt16(value);
-			} else {
-				stream.writeInt32(value);
-			}
-		} else {
-			if (this.bits === 8) {
-				stream.writeUint8(value);
-			} else if (this.bits === 16) {
-				stream.writeUint16(value);
-			} else {
-				stream.writeUint32(value);
-			}
-		}
-
-		stream.bigEndian = currentEndianness;
-	}
-}
-
-class BufferFieldCommand {
-	public readonly type = 'buffer';
-	public name: string;
-	public options: BufferFieldOptions;
-	public bits: number;
-
-	constructor(settings: { name: string; options: BufferFieldOptions; bits: number; }) {
-		this.name = settings.name;
-		this.options = settings.options;
-		this.bits = settings.bits;
-	}
-
-	parse(stream: BitStream): Buffer {
-		return Buffer.from(stream.readArrayBuffer(this.options.length));
-	}
-
-	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		(parsed[this.name] as Buffer).forEach(byte => stream.writeUint8(byte));
-	}
-}
-
-class StringFieldCommand {
-	public readonly type = 'string';
-	public name: string;
-	public options: StringFieldOptions;
-	public bits: number;
-
-	constructor(settings: { name: string; options: StringFieldOptions; bits: number; }) {
-		this.name = settings.name;
-		this.options = settings.options;
-		this.bits = settings.bits;
-	}
-
-	parse(stream: BitStream): string {
-		return Buffer.from(stream.readArrayBuffer(this.options.length)).toString(this.options.encoding);
-	}
-
-	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		const stringBuffer = Buffer.from(parsed[this.name] as string, this.options.encoding);
-		const terminatedBuffer = Buffer.alloc(this.options.length);
-
-		terminatedBuffer.set(stringBuffer);
-		terminatedBuffer.forEach(byte => stream.writeUint8(byte));
-	}
-}
 
 /**
  * Extracts the inferred TypeScript type from a Parser instance.

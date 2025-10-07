@@ -1,0 +1,20 @@
+import type BitsFieldCommand from '@/field-commands/bits';
+import type BooleanBitFieldCommand from '@/field-commands/boolean-bit';
+import type IntFieldCommand from '@/field-commands/int';
+import type BufferFieldCommand from '@/field-commands/buffer';
+import type StringFieldCommand from '@/field-commands/string';
+
+type CommandType =
+	| { type: 'set_endianness'; endianness: 'big' | 'little'; }
+	| { type: 'check_min'; value: number; }
+	| { type: 'check_max'; value: number; }
+	| { type: 'check_range'; min: number; max: number; }
+	| { type: 'custom_validate'; callback: (parsed: any) => void; }
+	| { type: 'skip'; bits: number; }
+	| BitsFieldCommand
+	| BooleanBitFieldCommand
+	| IntFieldCommand
+	| BufferFieldCommand
+	| StringFieldCommand;
+
+export default CommandType;
