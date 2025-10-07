@@ -1,0 +1,42 @@
+{
+  "name": "@pretendonetwork/binary-parser",
+  "description": "Type-safe binary/struct parser and encoder with fluent API, bit-level operations, and Zod-like type inference.",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/binary-parser.cjs",
+  "module": "./dist/binary-parser.js",
+  "types": "./dist/binary-parser.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/binary-parser.d.ts",
+        "default": "./dist/binary-parser.js"
+      },
+      "require": {
+        "types": "./dist/binary-parser.d.cts",
+        "default": "./dist/binary-parser.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "lint": "eslint src",
+    "lint:fix": "eslint --fix src",
+    "build": "tsup"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "LGPL-3.0-only",
+  "dependencies": {
+    "bit-buffer": "^0.2.5"
+  },
+  "devDependencies": {
+    "@pretendonetwork/eslint-config": "^0.1.3",
+    "@types/node": "^24.7.0",
+    "eslint": "^9.37.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}
