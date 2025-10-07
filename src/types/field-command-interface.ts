@@ -5,6 +5,6 @@ export default interface FieldCommand {
 	name: string;
 	bits: number;
 
-	parse: (stream: BitStream) => unknown;
+	parse: (stream: BitStream, parsed: Record<string, unknown>) => unknown;
 	encode: (stream: BitStream, parsed: Record<string, unknown>) => void;
 }

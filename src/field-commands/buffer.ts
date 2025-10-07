@@ -1,3 +1,4 @@
+import { getLengthFromValueOrFieldName } from '@/util';
 import type { BitStream } from 'bit-buffer';
 import type BufferFieldOptions from '@/types/buffer-field-options';
 
@@ -13,8 +14,9 @@ export default class BufferFieldCommand {
 		this.bits = settings.bits;
 	}
 
-	parse(stream: BitStream): Buffer {
-		return Buffer.from(stream.readArrayBuffer(this.options.length));
+	parse(stream: BitStream, parsed: Record<string, unknown>): Buffer {
+		const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
+		return Buffer.from(stream.readArrayBuffer(length));
 	}
 
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {

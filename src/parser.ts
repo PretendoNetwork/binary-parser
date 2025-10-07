@@ -772,7 +772,7 @@ export class Parser<T extends object = Record<never, never>> {
 		this.commands.push(new BufferFieldCommand({
 			name: name,
 			options: options,
-			bits: options.length * 8
+			bits: typeof options.length === 'number' ? options.length * 8 : 0 // * We can't pre-compute the bit size if the length comes from another field, calls to `size()` will be WRONG in these cases
 		}));
 
 		return this as unknown as Parser<T & { [P in K]: Buffer }>;
@@ -788,7 +788,7 @@ export class Parser<T extends object = Record<never, never>> {
 		this.commands.push(new StringFieldCommand({
 			name: name,
 			options: options,
-			bits: options.length * 8
+			bits: typeof options.length === 'number' ? options.length * 8 : 0 // * We can't pre-compute the bit size if the length comes from another field, calls to `size()` will be WRONG in these cases
 		}));
 
 		return this as unknown as Parser<T & { [P in K]: string }>;
@@ -920,7 +920,7 @@ export class Parser<T extends object = Record<never, never>> {
 			}
 
 			if ('name' in command) {
-				const value = command.parse(stream);
+				const value = command.parse(stream, result);
 
 				if ('options' in command && command.options && 'min' in command.options) {
 					if (value as number < command.options.min!) {

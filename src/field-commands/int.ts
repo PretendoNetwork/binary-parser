@@ -17,7 +17,7 @@ export default class IntFieldCommand {
 		this.bits = settings.bits;
 	}
 
-	parse(stream: BitStream): number {
+	parse(stream: BitStream, _parsed: Record<string, unknown>): number {
 		const currentEndianness = stream.bigEndian;
 		let value: number;
 

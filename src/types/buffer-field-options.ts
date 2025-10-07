@@ -1,5 +1,5 @@
 type BufferFieldOptions = {
-	length: number;
+	length: number | string;
 };
 
 export default BufferFieldOptions;

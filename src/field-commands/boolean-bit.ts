@@ -9,7 +9,7 @@ export default class BooleanBitFieldCommand {
 		this.name = settings.name;
 	}
 
-	parse(stream: BitStream): boolean {
+	parse(stream: BitStream, _parsed: Record<string, unknown>): boolean {
 		return !!stream.readBits(1);
 	}
 

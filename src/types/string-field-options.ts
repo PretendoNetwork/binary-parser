@@ -1,5 +1,5 @@
 type StringFieldOptions = {
-	length: number;
+	length: number | string;
 	encoding: BufferEncoding;
 };
 
