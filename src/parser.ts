@@ -93,6 +93,14 @@ export class Parser<T extends object = Record<never, never>> {
 	private commands: CommandType[] = [];
 
 	/**
+	 * Creates a new instance of `Parser` as a static method
+	 * @returns A new `Parser` instance
+	 */
+	static start(): Parser {
+		return new Parser();
+	}
+
+	/**
 	 * Sets the endianness for all values moving forward. Parser is big-endian by default
 	 *
 	 * @param endianness - The new endianness
