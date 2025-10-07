@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-	entry: [ 'src/binary-parser.ts' ],
+	entry: [ 'src/parser.ts' ],
 	format: [ 'cjs', 'esm' ],
 	dts: true,
 	splitting: false,
