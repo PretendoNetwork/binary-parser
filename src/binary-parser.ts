@@ -210,17 +210,44 @@ class StringFieldCommand {
 }
 
 /**
+ * Extracts the inferred TypeScript type from a BinaryParser instance.
+ *
+ * @example
+ * ```typescript
+ * import * as b from '@pretendonetwork/binary-parser';
+ *
+ * const parser = new b.BinaryParser()
+ *   .int32le('id')
+ *   .string('name', { length: 20, encoding: 'utf8' });
+ *
+ * type ParsedData = b.output<typeof parser>;
+ * // ParsedData is: { id: number; name: string; }
+ * ```
+ */
+export type output<T> = T extends BinaryParser<infer U> ? Prettify<U> : never;
+
+/**
+ * Alias for {@link output}. Extracts the inferred TypeScript type from a BinaryParser instance.
+ *
+ * @example
+ * ```typescript
+ * import * as b from '@pretendonetwork/binary-parser';
+ *
+ * const parser = new b.BinaryParser()
+ *   .int32le('id')
+ *   .string('name', { length: 20, encoding: 'utf8' });
+ *
+ * type ParsedData = b.infer<typeof parser>;
+ * // ParsedData is: { id: number; name: string; }
+ * ```
+ */
+export type infer<T> = output<T>;
+
+/**
  * Custom structure parser with an API aimed at matching `binary-parser`, with additions. Uses `bit-buffer` under the hood
  */
-export default class BinaryParser<T extends object = Record<never, never>> { // eslint-disable-line @typescript-eslint/no-explicit-any
+export class BinaryParser<T extends object = Record<never, never>> { // eslint-disable-line @typescript-eslint/no-explicit-any
 	private commands: CommandType[] = [];
-
-	/**
-	 * Zod-like `z.infer` method, Do not call at runtime. Use `ReturnType<typeof BinaryParser.infer<typeof parser>>`
-	 */
-	static infer<TParser extends BinaryParser<any>>(_parser: TParser): TParser extends BinaryParser<infer U> ? Prettify<U> : never { // eslint-disable-line @typescript-eslint/no-explicit-any
-		throw new Error('This method is only for type inference and should never be called at runtime.');
-	}
 
 	/**
 	 * Sets the endianness for all values moving forward. Parser is big-endian by default
