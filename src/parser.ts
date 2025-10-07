@@ -246,7 +246,7 @@ export type infer<T> = output<T>;
 /**
  * Custom structure parser with an API aimed at matching `binary-parser`, with additions. Uses `bit-buffer` under the hood
  */
-export class Parser<T extends object = Record<never, never>> { // eslint-disable-line @typescript-eslint/no-explicit-any
+export class Parser<T extends object = Record<never, never>> {
 	private commands: CommandType[] = [];
 
 	/**
