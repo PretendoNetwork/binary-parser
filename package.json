@@ -2,6 +2,7 @@
   "name": "@pretendonetwork/binary-parser",
   "description": "Type-safe binary/struct parser and encoder with fluent API, bit-level operations, and Zod-like type inference.",
   "version": "1.0.0",
+	"repository": "github:PretendoNetwork/binary-parser",
   "type": "module",
   "main": "./dist/parser.cjs",
   "module": "./dist/parser.js",
