@@ -3,6 +3,8 @@ import { getLengthFromValueOrFieldName } from '@/util';
 import BitsFieldCommand from '@/field-commands/bits';
 import BooleanBitFieldCommand from '@/field-commands/boolean-bit';
 import IntFieldCommand from '@/field-commands/int';
+import FloatFieldCommand from '@/field-commands/float';
+import DoubleFieldCommand from '@/field-commands/double';
 import BufferFieldCommand from '@/field-commands/buffer';
 import StringFieldCommand from '@/field-commands/string';
 import type CommandType from '@/types/command-type';
@@ -732,6 +734,102 @@ export class Parser<T extends object = Record<never, never>> {
 			endianness: 'big',
 			...(options && { options }),
 			bits: 32
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 32-bit floating-point number using the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public float<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new FloatFieldCommand({
+			name: name,
+			endianness: 'current',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 32-bit floating-point number in little-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public floatle<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new FloatFieldCommand({
+			name: name,
+			endianness: 'little',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 32-bit floating-point number in big-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public floatbe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new FloatFieldCommand({
+			name: name,
+			endianness: 'big',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 64-bit floating-point number using the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public double<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new DoubleFieldCommand({
+			name: name,
+			endianness: 'current',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 64-bit floating-point number in little-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public doublele<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new DoubleFieldCommand({
+			name: name,
+			endianness: 'little',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads a 64-bit floating-point number in big-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public doublebe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
+		this.commands.push(new DoubleFieldCommand({
+			name: name,
+			endianness: 'big',
+			...(options && { options })
 		}));
 
 		return this as unknown as Parser<T & { [P in K]: number }>;
