@@ -9,20 +9,20 @@ import type StringFieldCommand from '@/field-commands/string';
 import type NestFieldCommand from '@/field-commands/nest';
 
 type CommandType =
-	| { type: 'set_endianness'; endianness: 'big' | 'little'; }
-	| { type: 'check_min'; value: number; }
-	| { type: 'check_max'; value: number; }
-	| { type: 'check_range'; min: number; max: number; }
-	| { type: 'custom_validate'; callback: (parsed: any) => void; }
-	| { type: 'skip'; bits: number; }
-	| BitsFieldCommand
-	| BooleanBitFieldCommand
-	| IntFieldCommand
-	| BigIntFieldCommand
-	| FloatFieldCommand
-	| DoubleFieldCommand
-	| BufferFieldCommand
-	| StringFieldCommand
-	| NestFieldCommand;
+	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
+	{ type: 'check_min'; value: number; } |
+	{ type: 'check_max'; value: number; } |
+	{ type: 'check_range'; min: number; max: number; } |
+	{ type: 'custom_validate'; callback: (parsed: any) => void; } |
+	{ type: 'skip'; bits: number; } |
+	BitsFieldCommand |
+	BooleanBitFieldCommand |
+	IntFieldCommand |
+	BigIntFieldCommand |
+	FloatFieldCommand |
+	DoubleFieldCommand |
+	BufferFieldCommand |
+	StringFieldCommand |
+	NestFieldCommand;
 
 export default CommandType;

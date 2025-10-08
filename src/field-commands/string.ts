@@ -61,7 +61,7 @@ export default class StringFieldCommand {
 
 			const decoder = new TextDecoder(encoding);
 			return decoder.decode(bytes);
-		} catch (error) {
+		} catch {
 			throw new Error(`Failed to decode field '${this.name}'. '${encoding}' is not a supported encoding`);
 		}
 	}
