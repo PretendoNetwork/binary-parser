@@ -8,11 +8,13 @@ import FloatFieldCommand from '@/field-commands/float';
 import DoubleFieldCommand from '@/field-commands/double';
 import BufferFieldCommand from '@/field-commands/buffer';
 import StringFieldCommand from '@/field-commands/string';
+import NestFieldCommand from '@/field-commands/nest';
 import type CommandType from '@/types/command-type';
 import type NumberFieldOptions from '@/types/number-field-options';
 import type BigIntFieldOptions from '@/types/big-int-field-options';
 import type BufferFieldOptions from '@/types/buffer-field-options';
 import type StringFieldOptions from '@/types/string-field-options';
+import type NestFieldOptions from '@/types/nest-field-options';
 
 // * This exists solely because I really like the API of binary-parser, however it has 2 major issues:
 // *
@@ -1100,6 +1102,26 @@ export class Parser<T extends object = Record<never, never>> {
 	}
 
 	/**
+	 * Reads a `options.type` structure
+	 *
+	 * @param name - The name of the decoded field
+	 * @param options - Structure reading options
+	 *
+	 * @returns The current `Parser` instance
+	 */
+	public nest<K extends string, P extends Parser<any>>(
+		name: K,
+		options: NestFieldOptions & { type: P; }
+	): Parser<T & { [Prop in K]: output<P> }> {
+		this.commands.push(new NestFieldCommand({
+			name: name,
+			options: options
+		}));
+
+		return this as unknown as Parser<T & { [Prop in K]: output<P> }>;
+	}
+
+	/**
 	 * Skips `length` bytes. When encoding, skipped bytes are set to null
 	 *
 	 * @param length - The number of bytes to skip
@@ -1203,12 +1225,12 @@ export class Parser<T extends object = Record<never, never>> {
 	 *
 	 * @returns Object of parsed data
 	 */
-	public parse(data: Buffer | Uint8Array): Prettify<T> {
+	public parse(data: Buffer | Uint8Array | BitStream): Prettify<T> {
 		if (data.buffer instanceof SharedArrayBuffer) {
 			throw new Error('SharedArrayBuffer is not supported');
 		}
 
-		const stream = new BitStream(data.buffer, data.byteOffset, data.byteLength);
+		const stream = data instanceof BitStream ? data : new BitStream(data.buffer, data.byteOffset, data.byteLength);
 		const result: Record<string, unknown> = {};
 		let latestField: {
 			name: string;
@@ -1328,6 +1350,7 @@ export class Parser<T extends object = Record<never, never>> {
 
 		const out = new Uint8Array(size);
 		const stream = new BitStream(out.buffer as ArrayBuffer, out.byteOffset, out.byteLength);
+
 		const parsedKeys = Object.keys(parsed);
 		let latestField: {
 			name: string;
@@ -1434,6 +1457,10 @@ export class Parser<T extends object = Record<never, never>> {
 		for (const command of this.commands) {
 			if ('bits' in command) {
 				bits += command.bits;
+			}
+
+			if (command.type === 'nest') {
+				bits += command.options.type.size() * 8;
 			}
 		}
 

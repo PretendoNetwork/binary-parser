@@ -6,6 +6,7 @@ import type FloatFieldCommand from '@/field-commands/float';
 import type DoubleFieldCommand from '@/field-commands/double';
 import type BufferFieldCommand from '@/field-commands/buffer';
 import type StringFieldCommand from '@/field-commands/string';
+import type NestFieldCommand from '@/field-commands/nest';
 
 type CommandType =
 	| { type: 'set_endianness'; endianness: 'big' | 'little'; }
@@ -21,6 +22,7 @@ type CommandType =
 	| FloatFieldCommand
 	| DoubleFieldCommand
 	| BufferFieldCommand
-	| StringFieldCommand;
+	| StringFieldCommand
+	| NestFieldCommand;
 
 export default CommandType;
