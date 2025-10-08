@@ -1,6 +1,7 @@
 import type BitsFieldCommand from '@/field-commands/bits';
 import type BooleanBitFieldCommand from '@/field-commands/boolean-bit';
 import type IntFieldCommand from '@/field-commands/int';
+import type BigIntFieldCommand from '@/field-commands/big-int';
 import type FloatFieldCommand from '@/field-commands/float';
 import type DoubleFieldCommand from '@/field-commands/double';
 import type BufferFieldCommand from '@/field-commands/buffer';
@@ -16,6 +17,7 @@ type CommandType =
 	| BitsFieldCommand
 	| BooleanBitFieldCommand
 	| IntFieldCommand
+	| BigIntFieldCommand
 	| FloatFieldCommand
 	| DoubleFieldCommand
 	| BufferFieldCommand

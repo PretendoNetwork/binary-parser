@@ -3,12 +3,14 @@ import { getLengthFromValueOrFieldName } from '@/util';
 import BitsFieldCommand from '@/field-commands/bits';
 import BooleanBitFieldCommand from '@/field-commands/boolean-bit';
 import IntFieldCommand from '@/field-commands/int';
+import BigIntFieldCommand from '@/field-commands/big-int';
 import FloatFieldCommand from '@/field-commands/float';
 import DoubleFieldCommand from '@/field-commands/double';
 import BufferFieldCommand from '@/field-commands/buffer';
 import StringFieldCommand from '@/field-commands/string';
 import type CommandType from '@/types/command-type';
 import type NumberFieldOptions from '@/types/number-field-options';
+import type BigIntFieldOptions from '@/types/big-int-field-options';
 import type BufferFieldOptions from '@/types/buffer-field-options';
 import type StringFieldOptions from '@/types/string-field-options';
 
@@ -737,6 +739,108 @@ export class Parser<T extends object = Record<never, never>> {
 		}));
 
 		return this as unknown as Parser<T & { [P in K]: number }>;
+	}
+
+	/**
+	 * Reads an unsigned 64-bit integer using the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public uint64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: false,
+			endianness: 'current',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
+	}
+
+	/**
+	 * Reads an unsigned 64-bit integer in little-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public uint64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: false,
+			endianness: 'little',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
+	}
+
+	/**
+	 * Reads an unsigned 64-bit integer in big-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public uint64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: false,
+			endianness: 'big',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
+	}
+
+	/**
+	 * Reads a signed 64-bit integer using the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public int64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: true,
+			endianness: 'current',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
+	}
+
+	/**
+	 * Reads a signed 64-bit integer in little-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public int64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: true,
+			endianness: 'little',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
+	}
+
+	/**
+	 * Reads a signed 64-bit integer in big-endian mode, regardless of the currently set endianness
+	 *
+	 * @param name - The name of the decoded field
+	 * @returns The current `Parser` instance
+	 */
+	public int64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
+		this.commands.push(new BigIntFieldCommand({
+			name: name,
+			signed: true,
+			endianness: 'big',
+			...(options && { options })
+		}));
+
+		return this as unknown as Parser<T & { [P in K]: bigint }>;
 	}
 
 	/**
