@@ -1064,33 +1064,6 @@ export class Parser<T extends object = Record<never, never>> {
 	}
 
 	/**
-	 * Skips `length` bytes. When encoding, skipped bytes are set to null
-	 *
-	 * @param length - The number of bytes to skip
-	 *
-	 * @returns The current `Parser` instance
-	 */
-	public skip(length: number): this {
-		return this.skipBits(length * 8);
-	}
-
-	/**
-	 * Skips `length` bits. When encoding, skipped bits are set to 0
-	 *
-	 * @param length - The number of bits to skip
-	 *
-	 * @returns The current `Parser` instance
-	 */
-	public skipBits(length: number): this {
-		this.commands.push({
-			type: 'skip',
-			bits: length
-		});
-
-		return this;
-	}
-
-	/**
 	 * Reads a `Buffer` of data of size `options.length`
 	 *
 	 * @param name - The name of the decoded field
@@ -1124,6 +1097,33 @@ export class Parser<T extends object = Record<never, never>> {
 		}));
 
 		return this as unknown as Parser<T & { [P in K]: string }>;
+	}
+
+	/**
+	 * Skips `length` bytes. When encoding, skipped bytes are set to null
+	 *
+	 * @param length - The number of bytes to skip
+	 *
+	 * @returns The current `Parser` instance
+	 */
+	public skip(length: number): this {
+		return this.skipBits(length * 8);
+	}
+
+	/**
+	 * Skips `length` bits. When encoding, skipped bits are set to 0
+	 *
+	 * @param length - The number of bits to skip
+	 *
+	 * @returns The current `Parser` instance
+	 */
+	public skipBits(length: number): this {
+		this.commands.push({
+			type: 'skip',
+			bits: length
+		});
+
+		return this;
 	}
 
 	/**
