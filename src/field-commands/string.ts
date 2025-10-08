@@ -2,6 +2,17 @@ import { getLengthFromValueOrFieldName } from '@/util';
 import type { BitStream } from 'bit-buffer';
 import type StringFieldOptions from '@/types/string-field-options';
 
+const BUFFER_TO_TEXT_DECODER_ENCODING: Record<string, string> = {
+	'utf8': 'utf-8',
+	'utf-8': 'utf-8',
+	'utf16le': 'utf-16le',
+	'utf-16le': 'utf-16le',
+	'ucs2': 'utf-16le',
+	'ucs-2': 'utf-16le',
+	'ascii': 'windows-1252',
+	'latin1': 'windows-1252'
+};
+
 export default class StringFieldCommand {
 	public readonly type = 'string';
 	public name: string;
@@ -14,18 +25,104 @@ export default class StringFieldCommand {
 		this.bits = settings.bits;
 	}
 
+	private getTextEncoding(encoding?: string): string {
+		if (!encoding) {
+			return 'utf-8';
+		}
+
+		const mapped = BUFFER_TO_TEXT_DECODER_ENCODING[encoding.toLowerCase()];
+		if (mapped) {
+			return mapped;
+		}
+
+		return encoding;
+	}
+
+	private decodeString(bytes: Uint8Array, encoding?: string): string {
+		encoding = this.getTextEncoding(encoding);
+
+		// * TextDecoder doesn't support the special Buffer encoding types, so
+		// * handle those manually
+		try {
+			if (encoding === 'hex') {
+				return Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
+			}
+
+			if (encoding === 'base64' || encoding === 'base64url') {
+				const binaryString = String.fromCharCode(...bytes);
+				const base64 = btoa(binaryString);
+
+				if (encoding === 'base64url') {
+					return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+				}
+
+				return base64;
+			}
+
+			const decoder = new TextDecoder(encoding);
+			return decoder.decode(bytes);
+		} catch (error) {
+			throw new Error(`Failed to decode field '${this.name}'. '${encoding}' is not a supported encoding`);
+		}
+	}
+
+	private encodeString(string: string, encoding?: string): Uint8Array {
+		encoding = this.getTextEncoding(encoding);
+
+		// * ASCII should be comaptible with utf-8
+		if (encoding === 'utf-8' || encoding === 'utf8' || encoding === 'ascii') {
+			return new TextEncoder().encode(string);
+		}
+
+		// * TextEncoder ONLY supports utf-8 encodings, so have get to
+		// * handle other encodings manually
+
+		if (encoding === 'hex') {
+			return new Uint8Array(string.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
+		}
+
+		if (encoding === 'base64' || encoding === 'base64url') {
+			const base64 = encoding === 'base64url' ? string.replace(/-/g, '+').replace(/_/g, '/') : string;
+			return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+		}
+
+		if (encoding === 'utf-16le' || encoding === 'utf16le' || encoding === 'ucs2' || encoding === 'ucs-2') {
+			const buffer = new ArrayBuffer(string.length * 2);
+			const view = new DataView(buffer);
+			[...string].forEach((c, i) => view.setUint16(i * 2, c.charCodeAt(0), true));
+
+			return new Uint8Array(buffer);
+		}
+
+		if (encoding === 'utf-16be') {
+			const buffer = new ArrayBuffer(string.length * 2);
+			const view = new DataView(buffer);
+			[...string].forEach((c, i) => view.setUint16(i * 2, c.charCodeAt(0), false));
+
+			return new Uint8Array(buffer);
+		}
+
+		if (encoding === 'latin1') {
+			return Uint8Array.from(string, c => c.charCodeAt(0) & 0xFF);
+		}
+
+		// TODO - Support more encodings
+		throw new Error(`Failed to encode field '${this.name}'. '${encoding}' is not a supported encoding`);
+	}
+
 	parse(stream: BitStream, parsed: Record<string, unknown>): string {
 		const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
+		const bytes = new Uint8Array(stream.readArrayBuffer(length));
 
-		return Buffer.from(stream.readArrayBuffer(length)).toString(this.options.encoding);
+		return this.decodeString(bytes, this.options.encoding);
 	}
 
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {
 		const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
-		const stringBuffer = Buffer.from(parsed[this.name] as string, this.options.encoding);
-		const terminatedBuffer = Buffer.alloc(length);
+		const stringBytes = this.encodeString(parsed[this.name] as string, this.options.encoding);
+		const terminatedBuffer = new Uint8Array(length);
 
-		terminatedBuffer.set(stringBuffer);
+		terminatedBuffer.set(stringBytes);
 		terminatedBuffer.forEach(byte => stream.writeUint8(byte));
 	}
 }
