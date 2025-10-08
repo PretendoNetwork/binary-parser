@@ -9,7 +9,10 @@ import DoubleFieldCommand from '@/field-commands/double';
 import BufferFieldCommand from '@/field-commands/buffer';
 import StringFieldCommand from '@/field-commands/string';
 import NestFieldCommand from '@/field-commands/nest';
+import ArrayFieldCommand from '@/field-commands/array';
 import type Command from '@/types/command';
+import type { ParserReadMethodReturnType, ParserReadMethods } from '@/field-commands/array';
+import type ArrayFieldOptions from '@/types/array-field-options';
 import type NumberFieldOptions from '@/types/number-field-options';
 import type BigIntFieldOptions from '@/types/big-int-field-options';
 import type BufferFieldOptions from '@/types/buffer-field-options';
@@ -1119,6 +1122,38 @@ export class Parser<T extends object = Record<never, never>> {
 		}));
 
 		return this as unknown as Parser<T & { [Prop in K]: output<P> }>;
+	}
+
+	/**
+	 * Reads a `options.type` array
+	 *
+	 * @param name - The name of the decoded field
+	 * @param options - Array reading options
+	 *
+	 * @returns The current `Parser` instance
+	 */
+	public array<K extends string, P extends ParserReadMethods | Parser<any>>(
+		name: K,
+		options: ArrayFieldOptions & { type: P; }
+	): Parser<T & {
+		[Prop in K]: P extends ParserReadMethods
+			? ParserReadMethodReturnType<P>[]
+			: P extends Parser<infer U>
+				? Prettify<U>[]
+				: unknown[]
+	}> {
+		this.commands.push(new ArrayFieldCommand({
+			name: name,
+			options: options
+		}));
+
+		return this as unknown as Parser<T & {
+			[Prop in K]: P extends ParserReadMethods
+				? ParserReadMethodReturnType<P>[]
+				: P extends Parser<infer U>
+					? Prettify<U>[]
+					: unknown[]
+		}>;
 	}
 
 	/**

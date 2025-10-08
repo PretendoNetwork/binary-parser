@@ -7,6 +7,7 @@ import type DoubleFieldCommand from '@/field-commands/double';
 import type BufferFieldCommand from '@/field-commands/buffer';
 import type StringFieldCommand from '@/field-commands/string';
 import type NestFieldCommand from '@/field-commands/nest';
+import type ArrayFieldCommand from '@/field-commands/array';
 
 type FieldCommand =
 	BitsFieldCommand |
@@ -17,7 +18,8 @@ type FieldCommand =
 	DoubleFieldCommand |
 	BufferFieldCommand |
 	StringFieldCommand |
-	NestFieldCommand;
+	NestFieldCommand |
+	ArrayFieldCommand;
 
 type Command =
 	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
