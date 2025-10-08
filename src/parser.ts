@@ -9,7 +9,7 @@ import DoubleFieldCommand from '@/field-commands/double';
 import BufferFieldCommand from '@/field-commands/buffer';
 import StringFieldCommand from '@/field-commands/string';
 import NestFieldCommand from '@/field-commands/nest';
-import type CommandType from '@/types/command-type';
+import type Command from '@/types/command';
 import type NumberFieldOptions from '@/types/number-field-options';
 import type BigIntFieldOptions from '@/types/big-int-field-options';
 import type BufferFieldOptions from '@/types/buffer-field-options';
@@ -96,7 +96,7 @@ export type infer<T> = output<T>;
  * Custom structure parser with an API aimed at matching `binary-parser`, with additions. Uses `bit-buffer` under the hood
  */
 export class Parser<T extends object = Record<never, never>> {
-	private commands: CommandType[] = [];
+	private commands: Command[] = [];
 
 	/**
 	 * Creates a new instance of `Parser` as a static method

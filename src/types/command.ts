@@ -8,13 +8,7 @@ import type BufferFieldCommand from '@/field-commands/buffer';
 import type StringFieldCommand from '@/field-commands/string';
 import type NestFieldCommand from '@/field-commands/nest';
 
-type CommandType =
-	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
-	{ type: 'check_min'; value: number; } |
-	{ type: 'check_max'; value: number; } |
-	{ type: 'check_range'; min: number; max: number; } |
-	{ type: 'custom_validate'; callback: (parsed: any) => void; } |
-	{ type: 'skip'; bits: number; } |
+type FieldCommand =
 	BitsFieldCommand |
 	BooleanBitFieldCommand |
 	IntFieldCommand |
@@ -25,4 +19,13 @@ type CommandType =
 	StringFieldCommand |
 	NestFieldCommand;
 
-export default CommandType;
+type Command =
+	{ type: 'set_endianness'; endianness: 'big' | 'little'; } |
+	{ type: 'check_min'; value: number; } |
+	{ type: 'check_max'; value: number; } |
+	{ type: 'check_range'; min: number; max: number; } |
+	{ type: 'custom_validate'; callback: (parsed: any) => void; } |
+	{ type: 'skip'; bits: number; } |
+	FieldCommand;
+
+export default Command;
