@@ -69,8 +69,8 @@ type Prettify<T> = {
  * import * as b from '@pretendonetwork/binary-parser';
  *
  * const parser = new b.Parser()
- *   .int32le('id')
- *   .string('name', { length: 20, encoding: 'utf8' });
+ *		.int32le('id')
+ *		.string('name', { length: 20, encoding: 'utf8' });
  *
  * type ParsedData = b.output<typeof parser>;
  * // ParsedData is: { id: number; name: string; }
@@ -86,8 +86,8 @@ export type output<T> = T extends Parser<infer U> ? Prettify<U> : never;
  * import * as b from '@pretendonetwork/binary-parser';
  *
  * const parser = new b.Parser()
- *   .int32le('id')
- *   .string('name', { length: 20, encoding: 'utf8' });
+ *		.int32le('id')
+ *		.string('name', { length: 20, encoding: 'utf8' });
  *
  * type ParsedData = b.infer<typeof parser>;
  * // ParsedData is: { id: number; name: string; }
@@ -105,6 +105,34 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Creates a new instance of `Parser` as a static method
 	 *
 	 * @returns A new `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const ipHeader = new Parser()
+	 *		.bit4('version')
+	 *		.bit4('headerLength')
+	 *		.uint8('tos')
+	 *		.uint16('packetLength')
+	 *		.uint16('id')
+	 *		.bit3('offset')
+	 *		.bit13('fragOffset')
+	 *		.uint8('ttl')
+	 *		.uint8('protocol')
+	 *		.uint16('checksum')
+	 *		.array('src', {
+	 *			type: 'uint8',
+	 *			length: 4
+	 *		})
+	 *		.array('dst', {
+	 *			type: 'uint8',
+	 *			length: 4
+	 *		});
+	 *
+	 * console.log(ipHeader.parse(Buffer.from([ 0x45, 0x00, 0x02, 0xc5, 0x93, 0x99, 0x00, 0x00, 0x2c, 0x06, 0xef, 0x98, 0xad, 0xc2, 0x4f, 0x6c, 0x85, 0x01, 0x86, 0xd1 ])));
+	 * // { version: 4, headerLength: 5, tos: 0, packetLength: 709, id: 37785, offset: 0, fragOffset: 0, ttl: 44, protocol: 6, checksum: 61336, src: [ 173, 194, 79, 108 ], dst: [ 133, 1, 134, 209 ] }
+	 * ```
 	 */
 	static start(): Parser {
 		return new Parser();
@@ -116,6 +144,19 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param endianness - The new endianness
 	 *
 	 * @returns The current `Parser` instance
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.endianness('little')
+	 *		.int32('little')
+	 *		.endianness('big')
+	 *		.int32('big');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x4e, 0x61, 0xbc, 0x00, 0x00, 0xbc, 0x61, 0x4e ])));
+	 * // { little: 12345678, big: 12345678 }
+	 * ```
 	 */
 	public endianness(endianness: 'big' | 'little'): this {
 		this.commands.push({
@@ -134,6 +175,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bits('flags', 5);
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b11010000 ])));
+	 * // { flags: 26 }
+	 * ```
 	 */
 	public bits<K extends string>(name: K, bits: number, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, bits, options);
@@ -147,6 +199,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bitN('custom', 7);
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10110100 ])));
+	 * // { custom: 90 }
+	 * ```
 	 */
 	public bitN<K extends string>(name: K, bits: number, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new BitsFieldCommand({
@@ -164,6 +227,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param name - The name of the decoded field
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.booleanBit('enabled');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10000000 ])));
+	 * // { enabled: true }
+	 * ```
 	 */
 	public booleanBit<K extends string>(name: K): Parser<T & { [P in K]: boolean }> {
 		this.commands.push(new BooleanBitFieldCommand({
@@ -179,6 +253,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param name - The name of the decoded field
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit('flag');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10000000 ])));
+	 * // { flag: 1 }
+	 * ```
 	 */
 	public bit<K extends string>(name: K): Parser<T & { [P in K]: number }> {
 		return this.bit1(name);
@@ -191,6 +276,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit1('flag');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10000000 ])));
+	 * // { flag: 1 }
+	 * ```
 	 */
 	public bit1<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 1, options);
@@ -203,6 +299,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit2('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b11000000 ])));
+	 * // { value: 3 }
+	 * ```
 	 */
 	public bit2<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 2, options);
@@ -215,6 +322,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit3('offset');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10100000 ])));
+	 * // { offset: 5 }
+	 * ```
 	 */
 	public bit3<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 3, options);
@@ -227,6 +345,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit4('version');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b01000000 ])));
+	 * // { version: 4 }
+	 * ```
 	 */
 	public bit4<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 4, options);
@@ -239,6 +368,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit5('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10101000 ])));
+	 * // { value: 21 }
+	 * ```
 	 */
 	public bit5<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 5, options);
@@ -251,6 +391,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit6('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b11001000 ])));
+	 * // { value: 50 }
+	 * ```
 	 */
 	public bit6<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 6, options);
@@ -263,6 +414,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit7('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0b10110100 ])));
+	 * // { value: 90 }
+	 * ```
 	 */
 	public bit7<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 7, options);
@@ -275,6 +437,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit8('byte');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF ])));
+	 * // { byte: 255 }
+	 * ```
 	 */
 	public bit8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 8, options);
@@ -287,6 +460,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit9('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0x80 ])));
+	 * // { value: 511 }
+	 * ```
 	 */
 	public bit9<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 9, options);
@@ -299,6 +483,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit10('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xC0 ])));
+	 * // { value: 1023 }
+	 * ```
 	 */
 	public bit10<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 10, options);
@@ -311,6 +506,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit11('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xE0 ])));
+	 * // { value: 2047 }
+	 * ```
 	 */
 	public bit11<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 11, options);
@@ -323,6 +529,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit12('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xF0 ])));
+	 * // { value: 4095 }
+	 * ```
 	 */
 	public bit12<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 12, options);
@@ -335,6 +552,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit13('fragOffset');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xF8 ])));
+	 * // { fragOffset: 8191 }
+	 * ```
 	 */
 	public bit13<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 13, options);
@@ -347,6 +575,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit14('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFC ])));
+	 * // { value: 16383 }
+	 * ```
 	 */
 	public bit14<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 14, options);
@@ -359,6 +598,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit15('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFE ])));
+	 * // { value: 32767 }
+	 * ```
 	 */
 	public bit15<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 15, options);
@@ -371,6 +621,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit16('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF ])));
+	 * // { value: 65535 }
+	 * ```
 	 */
 	public bit16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 16, options);
@@ -383,6 +644,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit17('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0x80 ])));
+	 * // { value: 131071 }
+	 * ```
 	 */
 	public bit17<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 17, options);
@@ -395,6 +667,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit18('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xC0 ])));
+	 * // { value: 262143 }
+	 * ```
 	 */
 	public bit18<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 18, options);
@@ -407,6 +690,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit19('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xE0 ])));
+	 * // { value: 524287 }
+	 * ```
 	 */
 	public bit19<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 19, options);
@@ -419,6 +713,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit20('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xF0 ])));
+	 * // { value: 1048575 }
+	 * ```
 	 */
 	public bit20<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 20, options);
@@ -431,6 +736,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit21('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xF8 ])));
+	 * // { value: 2097151 }
+	 * ```
 	 */
 	public bit21<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 21, options);
@@ -443,6 +759,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit22('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFC ])));
+	 * // { value: 4194303 }
+	 * ```
 	 */
 	public bit22<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 22, options);
@@ -455,6 +782,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit23('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFE ])));
+	 * // { value: 8388607 }
+	 * ```
 	 */
 	public bit23<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 23, options);
@@ -467,6 +805,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit24('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF ])));
+	 * // { value: 16777215 }
+	 * ```
 	 */
 	public bit24<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 24, options);
@@ -479,6 +828,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit25('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0x80 ])));
+	 * // { value: 33554431 }
+	 * ```
 	 */
 	public bit25<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 25, options);
@@ -491,6 +851,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit26('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xC0 ])));
+	 * // { value: 67108863 }
+	 * ```
 	 */
 	public bit26<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 26, options);
@@ -503,6 +874,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit27('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xE0 ])));
+	 * // { value: 134217727 }
+	 * ```
 	 */
 	public bit27<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 27, options);
@@ -515,6 +897,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit28('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xF0 ])));
+	 * // { value: 268435455 }
+	 * ```
 	 */
 	public bit28<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 28, options);
@@ -527,6 +920,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit29('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xF8 ])));
+	 * // { value: 536870911 }
+	 * ```
 	 */
 	public bit29<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 29, options);
@@ -539,6 +943,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit30('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xFC ])));
+	 * // { value: 1073741823 }
+	 * ```
 	 */
 	public bit30<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 30, options);
@@ -551,6 +966,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit31('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xFE ])));
+	 * // { value: 2147483647 }
+	 * ```
 	 */
 	public bit31<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 31, options);
@@ -563,6 +989,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit32('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xFF ])));
+	 * // { value: 4294967295 }
+	 * ```
 	 */
 	public bit32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		return this.bitN(name, 32, options);
@@ -575,6 +1012,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('tos');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF ])));
+	 * // { tos: 255 }
+	 * ```
 	 */
 	public uint8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -594,6 +1042,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int8('temperature');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xF6 ])));
+	 * // { temperature: -10 }
+	 * ```
 	 */
 	public int8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -613,6 +1072,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint16('packetLength');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x02, 0xc5 ])));
+	 * // { packetLength: 709 }
+	 * ```
 	 */
 	public uint16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -633,6 +1103,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint16le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x39, 0x30 ])));
+	 * // { value: 12345 }
+	 * ```
 	 */
 	public uint16le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -653,6 +1134,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint16be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x30, 0x39 ])));
+	 * // { value: 12345 }
+	 * ```
 	 */
 	public uint16be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -673,6 +1165,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int16('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xF6 ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -693,6 +1196,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int16le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xF6, 0xFF ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int16le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -713,6 +1227,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int16be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xF6 ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int16be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -733,6 +1258,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint32('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0xBC, 0x61, 0x4E ])));
+	 * // { value: 12345678 }
+	 * ```
 	 */
 	public uint32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -753,6 +1289,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint32le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x4E, 0x61, 0xBC, 0x00 ])));
+	 * // { value: 12345678 }
+	 * ```
 	 */
 	public uint32le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -773,6 +1320,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint32be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0xBC, 0x61, 0x4E ])));
+	 * // { value: 12345678 }
+	 * ```
 	 */
 	public uint32be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -793,6 +1351,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int32('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xF6 ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -813,6 +1382,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int32le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xF6, 0xFF, 0xFF, 0xFF ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int32le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -833,6 +1413,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int32be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xF6 ])));
+	 * // { value: -10 }
+	 * ```
 	 */
 	public int32be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new IntFieldCommand({
@@ -853,6 +1444,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint64('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF ])));
+	 * // { value: 255n }
+	 * ```
 	 */
 	public uint64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -872,6 +1474,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint64le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ])));
+	 * // { value: 255n }
+	 * ```
 	 */
 	public uint64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -891,6 +1504,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint64be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF ])));
+	 * // { value: 255n }
+	 * ```
 	 */
 	public uint64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -910,6 +1534,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int64('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF6 ])));
+	 * // { value: -10n }
+	 * ```
 	 */
 	public int64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -929,6 +1564,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int64le('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xF6, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF ])));
+	 * // { value: -10n }
+	 * ```
 	 */
 	public int64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -948,6 +1594,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - BigInt reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.int64be('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF6 ])));
+	 * // { value: -10n }
+	 * ```
 	 */
 	public int64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
 		this.commands.push(new BigIntFieldCommand({
@@ -967,6 +1624,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.float('temperature');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x41, 0xC8, 0x00, 0x00 ])));
+	 * // { temperature: 25 }
+	 * ```
 	 */
 	public float<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new FloatFieldCommand({
@@ -985,6 +1653,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.floatle('temperature');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0x00, 0xC8, 0x41 ])));
+	 * // { temperature: 25 }
+	 * ```
 	 */
 	public floatle<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new FloatFieldCommand({
@@ -1003,6 +1682,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.floatbe('temperature');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x41, 0xC8, 0x00, 0x00 ])));
+	 * // { temperature: 25 }
+	 * ```
 	 */
 	public floatbe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new FloatFieldCommand({
@@ -1021,6 +1711,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.double('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x40, 0x39, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ])));
+	 * // { value: 25 }
+	 * ```
 	 */
 	public double<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new DoubleFieldCommand({
@@ -1039,6 +1740,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.doublele('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x39, 0x40 ])));
+	 * // { value: 25 }
+	 * ```
 	 */
 	public doublele<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new DoubleFieldCommand({
@@ -1057,6 +1769,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Number reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.doublebe('value');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x40, 0x39, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ])));
+	 * // { value: 25 }
+	 * ```
 	 */
 	public doublebe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
 		this.commands.push(new DoubleFieldCommand({
@@ -1075,6 +1798,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Buffer reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.buffer('data', { length: 4 });
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x01, 0x02, 0x03, 0x04 ])));
+	 * // { data: <Buffer 01 02 03 04> }
+	 * ```
 	 */
 	public buffer<K extends string>(name: K, options: BufferFieldOptions): Parser<T & { [P in K]: Buffer }> {
 		this.commands.push(new BufferFieldCommand({
@@ -1093,6 +1827,17 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - String reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.string('name', { length: 5, encoding: 'utf8' });
+	 *
+	 * console.log(parser.parse(Buffer.from('Hello')));
+	 * // { name: 'Hello' }
+	 * ```
 	 */
 	public string<K extends string>(name: K, options: StringFieldOptions): Parser<T & { [P in K]: string }> {
 		this.commands.push(new StringFieldCommand({
@@ -1111,6 +1856,21 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Structure reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const pointParser = new Parser()
+	 *		.uint8('x')
+	 *		.uint8('y');
+	 *
+	 * const parser = new Parser()
+	 *		.nest('position', { type: pointParser });
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x0A, 0x14 ])));
+	 * // { position: { x: 10, y: 20 } }
+	 * ```
 	 */
 	public nest<K extends string, P extends Parser<any>>(
 		name: K,
@@ -1131,6 +1891,20 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param options - Array reading options
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.array('values', {
+	 *			type: 'uint8',
+	 *			length: 4
+	 *		});
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x01, 0x02, 0x03, 0x04 ])));
+	 * // { values: [ 1, 2, 3, 4 ] }
+	 * ```
 	 */
 	public array<K extends string, P extends ParserReadMethods | Parser<any>>(
 		name: K,
@@ -1162,6 +1936,19 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param length - The number of bytes to skip
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('first')
+	 *		.skip(2)
+	 *		.uint8('second');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x01, 0xFF, 0xFF, 0x02 ])));
+	 * // { first: 1, second: 2 }
+	 * ```
 	 */
 	public skip(length: number): this {
 		return this.skipBits(length * 8);
@@ -1173,6 +1960,19 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param length - The number of bits to skip
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.bit4('first')
+	 *		.skipBits(4)
+	 *		.bit4('second');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0xAF, 0xB0 ])));
+	 * // { first: 10, second: 11 }
+	 * ```
 	 */
 	public skipBits(length: number): this {
 		this.commands.push({
@@ -1190,6 +1990,18 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param value - Minimum value
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('age')
+	 *		.min(18);
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x15 ])));
+	 * // { age: 21 }
+	 * ```
 	 */
 	public min(value: number): this {
 		this.commands.push({
@@ -1207,6 +2019,18 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param value - Maximum value
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('percentage')
+	 *		.max(100);
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x4B ])));
+	 * // { percentage: 75 }
+	 * ```
 	 */
 	public max(value: number): this {
 		this.commands.push({
@@ -1225,6 +2049,18 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param max - Maximum value
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('score')
+	 *		.range(0, 100);
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x55 ])));
+	 * // { score: 85 }
+	 * ```
 	 */
 	public range(min: number, max: number): this {
 		this.commands.push({
@@ -1243,6 +2079,23 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param callback - Custom validation function
 	 *
 	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('width')
+	 *		.uint8('height')
+	 *		.validate((parsed) => {
+	 *			if (parsed.width * parsed.height > 1000) {
+	 *				throw new Error('Area too large');
+	 *			}
+	 *		});
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x14, 0x1E ])));
+	 * // { width: 20, height: 30 }
+	 * ```
 	 */
 	public validate(callback: (parsed: T) => void): this {
 		this.commands.push({
@@ -1259,6 +2112,18 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Raw binary data to parse with the current structure
 	 *
 	 * @returns Object of parsed data
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('version')
+	 *		.uint16be('length');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x01, 0x00, 0x0A ])));
+	 * // { version: 1, length: 10 }
+	 * ```
 	 */
 	public parse(data: Buffer | Uint8Array | BitStream): Prettify<T> {
 		if (data.buffer instanceof SharedArrayBuffer) {
@@ -1349,8 +2214,25 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Raw binary data to parse with the current structure
 	 *
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('value')
+	 *		.max(10);
+	 *
+	 * const result = parser.safeParse(Buffer.from([ 0x05 ]));
+	 * if (result.success) {
+	 *		console.log(result.data);
+	 *		// { value: 5 }
+	 * } else {
+	 *		console.error(result.error);
+	 * }
+	 * ```
 	 */
-	public safeParse(data: Buffer | Uint8Array): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
+	public safeParse(data: Buffer | Uint8Array | BitStream): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
 		try {
 			return {
 				success: true,
@@ -1370,6 +2252,19 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param data - Object of parsed data to be coded
 	 *
 	 * @returns Encoded data
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('version')
+	 *		.uint16be('length');
+	 *
+	 * const encoded = parser.encode({ version: 1, length: 10 });
+	 * console.log(Array.from(encoded));
+	 * // [ 1, 0, 10 ]
+	 * ```
 	 */
 	public encode(parsed: Prettify<T>): Uint8Array {
 		// * Since some fields reference other fields for their size, just calling `size()` won't work here
@@ -1460,6 +2355,23 @@ export class Parser<T extends object = Record<never, never>> {
 	 * @param parsed - Object of parsed data to be coded
 	 *
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('version')
+	 *		.uint16be('length');
+	 *
+	 * const result = parser.safeEncode({ version: 1, length: 10 });
+	 * if (result.success) {
+	 *		console.log(Array.from(result.data));
+	 *		// [ 1, 0, 10 ]
+	 * } else {
+	 *		console.error(result.error);
+	 * }
+	 * ```
 	 */
 	public safeEncode(parsed: Prettify<T>): { success: true; data: Uint8Array; } | { success: false; error: unknown; } {
 		try {
@@ -1480,11 +2392,25 @@ export class Parser<T extends object = Record<never, never>> {
 	 *
 	 * @remarks
 	 *
-	 * If a field uses a `length` option which references another field for it's value,
-	 * such as a `string` or `buffer`, then the value returned by this method will be
-	 * inaccurate as the bit lengths cannot be precomputed.
+	 * If the size of the structure cannot be determined, such as when a field is used
+	 * that uses a `length` option which references another field for it's value,
+	 * like in the case of a `string` or `buffer`, then the value returned by this value
+	 * will be inaccurate as the bit lengths cannot be precomputed.
 	 *
 	 * @returns The number of bytes the structure requires
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('version')
+	 *		.uint16be('length')
+	 *		.uint32be('timestamp');
+	 *
+	 * console.log(parser.size());
+	 * // 7
+	 * ```
 	 */
 	public size(): number {
 		let bits = 0;
