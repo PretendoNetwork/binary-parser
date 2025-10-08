@@ -98,6 +98,7 @@ export class Parser<T extends object = Record<never, never>> {
 
 	/**
 	 * Creates a new instance of `Parser` as a static method
+	 *
 	 * @returns A new `Parser` instance
 	 */
 	static start(): Parser {
@@ -108,6 +109,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Sets the endianness for all values moving forward. Parser is big-endian by default
 	 *
 	 * @param endianness - The new endianness
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public endianness(endianness: 'big' | 'little'): this {
@@ -124,6 +126,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 *
 	 * @param name - The name of the decoded field
 	 * @param bits - The number of bits to read
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bits<K extends string>(name: K, bits: number, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -135,6 +139,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 *
 	 * @param name - The name of the decoded field
 	 * @param bits - The number of bits to read
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bitN<K extends string>(name: K, bits: number, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -151,6 +157,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a single bit, interpreted as a boolean
 	 *
 	 * @param name - The name of the decoded field
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public booleanBit<K extends string>(name: K): Parser<T & { [P in K]: boolean }> {
@@ -165,6 +172,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Alias of `bit1`
 	 *
 	 * @param name - The name of the decoded field
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit<K extends string>(name: K): Parser<T & { [P in K]: number }> {
@@ -175,6 +183,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a single bit
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit1<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -185,6 +195,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 2 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit2<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -195,6 +207,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 3 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit3<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -205,6 +219,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 4 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit4<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -215,6 +231,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 5 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit5<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -225,6 +243,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 6 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit6<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -235,6 +255,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 7 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit7<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -245,6 +267,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 8 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -255,6 +279,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 9 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit9<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -265,6 +291,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 10 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit10<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -275,6 +303,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 11 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit11<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -285,6 +315,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 12 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit12<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -295,6 +327,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 13 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit13<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -305,6 +339,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 14 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit14<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -315,6 +351,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 15 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit15<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -325,6 +363,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 16 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -335,6 +375,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 17 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit17<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -345,6 +387,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 18 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit18<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -355,6 +399,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 19 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit19<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -365,6 +411,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 20 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit20<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -375,6 +423,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 21 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit21<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -385,6 +435,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 22 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit22<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -395,6 +447,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 23 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit23<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -405,6 +459,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 24 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit24<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -415,6 +471,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 25 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit25<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -425,6 +483,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 26 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit26<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -435,6 +495,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 27 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit27<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -445,6 +507,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 28 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit28<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -455,6 +519,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 29 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit29<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -465,6 +531,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 30 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit30<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -475,6 +543,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 31 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit31<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -485,6 +555,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads 32 bits
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public bit32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -495,6 +567,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 8-bit integer
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -512,6 +586,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 8-bit integer
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int8<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -529,6 +605,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 16-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -547,6 +625,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 16-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint16le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -565,6 +645,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 16-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint16be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -583,6 +665,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 16-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int16<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -601,6 +685,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 16-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int16le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -619,6 +705,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 16-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int16be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -637,6 +725,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 32-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -655,6 +745,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 32-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint32le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -673,6 +765,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 32-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint32be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -691,6 +785,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 32-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int32<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -709,6 +805,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 32-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int32le<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -727,6 +825,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 32-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int32be<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -745,6 +845,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 64-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -762,6 +864,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 64-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -779,6 +883,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads an unsigned 64-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public uint64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -796,6 +902,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 64-bit integer using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int64<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -813,6 +921,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 64-bit integer in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int64le<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -830,6 +940,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a signed 64-bit integer in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - BigInt reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public int64be<K extends string>(name: K, options?: BigIntFieldOptions): Parser<T & { [P in K]: bigint }> {
@@ -847,6 +959,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 32-bit floating-point number using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public float<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -863,6 +977,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 32-bit floating-point number in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public floatle<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -879,6 +995,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 32-bit floating-point number in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public floatbe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -895,6 +1013,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 64-bit floating-point number using the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public double<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -911,6 +1031,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 64-bit floating-point number in little-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public doublele<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -927,6 +1049,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a 64-bit floating-point number in big-endian mode, regardless of the currently set endianness
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Number reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public doublebe<K extends string>(name: K, options?: NumberFieldOptions): Parser<T & { [P in K]: number }> {
@@ -943,6 +1067,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Skips `length` bytes. When encoding, skipped bytes are set to null
 	 *
 	 * @param length - The number of bytes to skip
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public skip(length: number): this {
@@ -953,6 +1078,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Skips `length` bits. When encoding, skipped bits are set to 0
 	 *
 	 * @param length - The number of bits to skip
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public skipBits(length: number): this {
@@ -968,6 +1094,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a `Buffer` of data of size `options.length`
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - Buffer reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public buffer<K extends string>(name: K, options: BufferFieldOptions): Parser<T & { [P in K]: Buffer }> {
@@ -984,6 +1112,8 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Reads a string of data of size `options.length` in `options.encoding` encoding
 	 *
 	 * @param name - The name of the decoded field
+	 * @param options - String reading options
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public string<K extends string>(name: K, options: StringFieldOptions): Parser<T & { [P in K]: string }> {
@@ -1001,6 +1131,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * when parsing a number
 	 *
 	 * @param value - Minimum value
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public min(value: number): this {
@@ -1017,6 +1148,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * when parsing a number
 	 *
 	 * @param value - Maximum value
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public max(value: number): this {
@@ -1034,6 +1166,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 *
 	 * @param min - Minimum value
 	 * @param max - Maximum value
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public range(min: number, max: number): this {
@@ -1051,6 +1184,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * to throw errors when found
 	 *
 	 * @param callback - Custom validation function
+	 *
 	 * @returns The current `Parser` instance
 	 */
 	public validate(callback: (parsed: T) => void): this {
@@ -1066,6 +1200,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Uses the current structure to parse `data`. Will throw any errors that occur
 	 *
 	 * @param data - Raw binary data to parse with the current structure
+	 *
 	 * @returns Object of parsed data
 	 */
 	public parse(data: Buffer | Uint8Array): Prettify<T> {
@@ -1155,6 +1290,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Zod-like safe parsing. If `success` is true, `data` contains the parsed data. Otherwise `error` contains any parsing errors
 	 *
 	 * @param data - Raw binary data to parse with the current structure
+	 *
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
 	public safeParse(data: Buffer | Uint8Array): { success: true; data: Prettify<T>; } | { success: false; error: unknown; } {
@@ -1175,6 +1311,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Uses the current structure to encode `parsed`. Will throw any errors that occur
 	 *
 	 * @param data - Object of parsed data to be coded
+	 *
 	 * @returns Encoded data
 	 */
 	public encode(parsed: Prettify<T>): Uint8Array {
@@ -1263,6 +1400,7 @@ export class Parser<T extends object = Record<never, never>> {
 	 * Zod-like safe encoding. If `success` is true, `data` contains the parsed data. Otherwise `error` contains any encoding errors
 	 *
 	 * @param parsed - Object of parsed data to be coded
+	 *
 	 * @returns An object containing either `success: true` and `data`, or `success: false` and `error`
 	 */
 	public safeEncode(parsed: Prettify<T>): { success: true; data: Uint8Array; } | { success: false; error: unknown; } {
