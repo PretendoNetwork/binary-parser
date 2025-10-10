@@ -2223,6 +2223,12 @@ export class Parser<T extends object = Record<never, never>> {
 					}
 				}
 
+				if ('options' in command && command.options && 'assert' in command.options && command.options.assert) {
+					if (!command.options.assert(value as any)) {
+						throw new Error(`Failed to decode ${command.name}. Assert failed.`);
+					}
+				}
+
 				if ('options' in command && command.options && 'formatter' in command.options && command.options.formatter) {
 					value = command.options.formatter(value as any);
 				}
@@ -2367,6 +2373,12 @@ export class Parser<T extends object = Record<never, never>> {
 			}
 
 			if ('name' in command) {
+				if ('options' in command && command.options && 'assert' in command.options && command.options.assert) {
+					if (!command.options.assert((parsed as Record<string, unknown>)[command.name] as any)) {
+						throw new Error(`Failed to decode ${command.name}. Assert failed.`);
+					}
+				}
+
 				command.encode(stream, parsed);
 
 				latestField = {
