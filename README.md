@@ -576,6 +576,7 @@ type NumberFieldOptions = {
 - `min` - The same as calling [`min()`](#minvalue-number) for this field.
 - `max` - The same as calling [`max()`](#maxvalue-number) for this field.
 - `formatter` - Callback function passing in the current `value`. The field value will be set to the return of this callback. If used, the output of `parse`/`safeParse` can NOT be passed back to `encode`/`safeEncode`, as the types will differ.
+- `assert` - Callback function passing in the current `value`. If the return value is `false`, an error is thrown.
 
 #### `BigIntFieldOptions`
 
@@ -585,11 +586,15 @@ Options for how to validate a field whose value is `bigint`.
 type BigIntFieldOptions = {
 	min?: bigint;
 	max?: bigint;
+	formatter?: (value: bigint) => any;
+	assert?: (value: bigint) => boolean;
 };
 ```
 
 - `min` - The smallest value the field can be. If the value is smaller, an error is thrown.
 - `max` - The largest value the field can be. If the value is larger, an error is thrown.
+- `formatter` - Callback function passing in the current `value`. The field value will be set to the return of this callback. If used, the output of `parse`/`safeParse` can NOT be passed back to `encode`/`safeEncode`, as the types will differ.
+- `assert` - Callback function passing in the current `value`. If the return value is `false`, an error is thrown.
 
 #### `BufferFieldOptions`
 
