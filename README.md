@@ -602,11 +602,13 @@ Options for how to parse/encode a field whose value is `Buffer`.
 
 ```typescript
 type BufferFieldOptions = {
-	length: number | string;
+	length?: number | string;
+	readUntil?: ((byte: number) => boolean) | 'eof';
 };
 ```
 
-- `length` - The length of the `Buffer`. If `number`, the value is assumed to be full bytes. If `string`, the value is assumed to be the name of an already parsed field (such as a "size" field). If `string` and the value is either not parsed, or the target field value is not a number, an error is thrown.
+- `length` - The length of the `Buffer`. If `number`, the value is assumed to be full bytes. If `string`, the value is assumed to be the name of an already parsed field (such as a "size" field). If `string` and the value is either not parsed, or the target field value is not a number, an error is thrown. One of `length` or `readUntil` MUST be set.
+- `readUntil` - If `eof`, read until the end of the input data. If a function, read until either the end of the input data or until the callback returns `true`. One of `length` or `readUntil` MUST be set.
 
 #### `StringFieldOptions`
 
