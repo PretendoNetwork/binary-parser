@@ -6,7 +6,7 @@ export default class DoubleFieldCommand {
 	public name: string;
 	public endianness: 'current' | 'big' | 'little';
 	public options?: NumberFieldOptions;
-	public bits = 32;
+	public bits = 64;
 
 	constructor(settings: { name: string; endianness: 'current' | 'big' | 'little'; options?: NumberFieldOptions; }) {
 		this.name = settings.name;
@@ -17,7 +17,7 @@ export default class DoubleFieldCommand {
 	parse(stream: BitStream, _parsed: Record<string, unknown>): number {
 		const currentEndianness = stream.bigEndian;
 
-		if (this.bits !== 8 && this.endianness !== 'current') {
+		if (this.endianness !== 'current') {
 			stream.bigEndian = this.endianness === 'big' ? true : false;
 		}
 
@@ -31,7 +31,7 @@ export default class DoubleFieldCommand {
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {
 		const currentEndianness = stream.bigEndian;
 
-		if (this.bits !== 8 && this.endianness !== 'current') {
+		if (this.endianness !== 'current') {
 			stream.bigEndian = this.endianness === 'big' ? true : false;
 		}
 

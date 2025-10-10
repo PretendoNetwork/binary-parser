@@ -17,7 +17,7 @@ export default class FloatFieldCommand {
 	parse(stream: BitStream, _parsed: Record<string, unknown>): number {
 		const currentEndianness = stream.bigEndian;
 
-		if (this.bits !== 8 && this.endianness !== 'current') {
+		if (this.endianness !== 'current') {
 			stream.bigEndian = this.endianness === 'big' ? true : false;
 		}
 
@@ -31,7 +31,7 @@ export default class FloatFieldCommand {
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {
 		const currentEndianness = stream.bigEndian;
 
-		if (this.bits !== 8 && this.endianness !== 'current') {
+		if (this.endianness !== 'current') {
 			stream.bigEndian = this.endianness === 'big' ? true : false;
 		}
 
