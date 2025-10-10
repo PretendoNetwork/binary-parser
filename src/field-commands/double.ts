@@ -18,10 +18,19 @@ export default class DoubleFieldCommand {
 		const currentEndianness = stream.bigEndian;
 
 		if (this.endianness !== 'current') {
-			stream.bigEndian = this.endianness === 'big' ? true : false;
+			stream.bigEndian = this.endianness === 'big';
 		}
 
-		const value = stream.readFloat64();
+		// * bit-buffer has a bug in its `readFloat64` method when in little-endian mode.
+		// * When in little-endian, it does not flip the entire 8 bytes. So we have to
+		// * do this manually
+		const bytes = new Uint8Array(8);
+		for (let i = 0; i < 8; i++) {
+			bytes[i] = stream.readUint8();
+		}
+
+		const view = new DataView(bytes.buffer);
+		const value = view.getFloat64(0, this.endianness === 'little');
 
 		stream.bigEndian = currentEndianness;
 
@@ -32,12 +41,20 @@ export default class DoubleFieldCommand {
 		const currentEndianness = stream.bigEndian;
 
 		if (this.endianness !== 'current') {
-			stream.bigEndian = this.endianness === 'big' ? true : false;
+			stream.bigEndian = this.endianness === 'big';
 		}
 
+		// * bit-buffer has a bug in its `readFloat64` method when in little-endian mode.
+		// * When in little-endian, it does not flip the entire 8 bytes. So we have to
+		// * do this manually
 		const value = parsed[this.name] as number;
+		const view = new DataView(new ArrayBuffer(8));
 
-		stream.writeFloat64(value);
+		view.setFloat64(0, value, this.endianness === 'little');
+
+		for (let i = 0; i < 8; i++) {
+			stream.writeUint8(view.getUint8(i));
+		}
 
 		stream.bigEndian = currentEndianness;
 	}
