@@ -568,11 +568,13 @@ Options for how to validate a field whose value is `number`.
 type NumberFieldOptions = {
 	min?: number;
 	max?: number;
+	formatter?: (value: number) => any
 };
 ```
 
 - `min` - The same as calling [`min()`](#minvalue-number) for this field.
 - `max` - The same as calling [`max()`](#maxvalue-number) for this field.
+- `formatter` - Callback function passing in the current `value`. The field value will be set to the return of this callback. If used, the output of `parse`/`safeParse` can NOT be passed back to `encode`/`safeEncode`, as the types will differ.
 
 #### `BigIntFieldOptions`
 

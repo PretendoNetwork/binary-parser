@@ -2182,7 +2182,7 @@ export class Parser<T extends object = Record<never, never>> {
 			}
 
 			if ('name' in command) {
-				const value = command.parse(stream, result);
+				let value = command.parse(stream, result);
 
 				if ('options' in command && command.options && 'min' in command.options) {
 					if (value as number < command.options.min!) {
@@ -2194,6 +2194,10 @@ export class Parser<T extends object = Record<never, never>> {
 					if (value as number > command.options.max!) {
 						throw new Error(`Field '${command.name}' is invalid. Value ${value} is greater than ${command.options.max!}`);
 					}
+				}
+
+				if ('options' in command && command.options && 'formatter' in command.options && command.options.formatter) {
+					value = command.options.formatter(value as any);
 				}
 
 				result[command.name] = value;
