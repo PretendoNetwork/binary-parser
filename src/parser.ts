@@ -1930,7 +1930,8 @@ export class Parser<T extends object = Record<never, never>> {
 	}
 
 	/**
-	 * Skips `length` bytes. When encoding, skipped bytes are set to null
+	 * Skips `length` bytes. When encoding, skipped bytes are set to null.
+	* Use a negative value to go backwards
 	 *
 	 * @param length - The number of bytes to skip
 	 *
@@ -1951,6 +1952,32 @@ export class Parser<T extends object = Record<never, never>> {
 	 */
 	public skip(length: number): this {
 		return this.skipBits(length * 8);
+	}
+
+	/**
+	 * Alias of `skip`. Seeks forward/backward `relative` bytes. When encoding, skipped bytes are set to null.
+	 * Use a negative value to go backwards.
+	 *
+	 * @param relative - The number of bytes to seek
+	 *
+	 * @returns The current `Parser` instance
+	 *
+	 * @example
+	 * ```typescript
+	 * import { Parser } from '@pretendonetwork/binary-parser';
+	 *
+	 * const parser = new Parser()
+	 *		.uint8('first')
+	 *		.seek(2)
+	 *		.uint8('second');
+	 *
+	 * console.log(parser.parse(Buffer.from([ 0x01, 0xFF, 0xFF, 0x02 ])));
+	 * // { first: 1, second: 2 }
+	 * ```
+	 */
+	public seek(relative: number): this {
+		// TODO - Add a "absolute" option?
+		return this.skip(relative);
 	}
 
 	/**
