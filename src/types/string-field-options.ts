@@ -24,7 +24,8 @@ type TextDecoderEncoding =
 	'x-user-defined' | 'replacement';
 
 type StringFieldOptions = {
-	length: number | string;
+	length?: number | string;
+	zeroTerminated?: boolean;
 	encoding?: TextDecoderEncoding | BufferEncoding;
 };
 

@@ -2303,7 +2303,7 @@ export class Parser<T extends object = Record<never, never>> {
 
 		for (const command of this.commands) {
 			// * Grab the length of buffers/strings that reference other fields for their length
-			if ('bits' in command && command.bits === 0 && 'options' in command && command.options && 'length' in command.options) {
+			if ('bits' in command && command.bits === 0 && 'options' in command && command.options && 'length' in command.options && command.options.length) {
 				size += getLengthFromValueOrFieldName(command.options.length, parsed, 'BINARY_PARSER_ENCODER_LENGTH_CHECK');
 			}
 		}

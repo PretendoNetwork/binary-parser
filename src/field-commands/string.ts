@@ -110,19 +110,68 @@ export default class StringFieldCommand {
 		throw new Error(`Failed to encode field '${this.name}'. '${encoding}' is not a supported encoding`);
 	}
 
-	parse(stream: BitStream, parsed: Record<string, unknown>): string {
-		const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
-		const bytes = new Uint8Array(stream.readArrayBuffer(length));
+	private getTerminatorSize(encoding?: string): number {
+		const normalizedEncoding = this.getTextEncoding(encoding);
 
-		return this.decodeString(bytes, this.options.encoding);
+		if (normalizedEncoding === 'utf-16le' || normalizedEncoding === 'utf-16be') {
+			return 2;
+		}
+
+		return 1;
+	}
+
+	parse(stream: BitStream, parsed: Record<string, unknown>): string {
+		if (this.options.length === undefined && this.options.zeroTerminated === undefined) {
+			throw new Error(`Failed to decode field '${this.name}'. One of 'options.length' or 'options.zeroTerminated' must be set`);
+		}
+
+		if (this.options.zeroTerminated) {
+			const terminatorSize = this.getTerminatorSize(this.options.encoding);
+			const bytes: number[] = [];
+
+			while (true) {
+				const byte = stream.readUint8();
+				bytes.push(byte);
+
+				if (bytes.length >= terminatorSize) {
+					const isTerminator = bytes.slice(-terminatorSize).every(b => b === 0);
+
+					if (isTerminator) {
+						bytes.splice(-terminatorSize, terminatorSize);
+						break;
+					}
+				}
+			}
+
+			return this.decodeString(new Uint8Array(bytes), this.options.encoding);
+		} else {
+			const length = getLengthFromValueOrFieldName(this.options.length!, parsed, this.name);
+			const bytes = new Uint8Array(stream.readArrayBuffer(length));
+
+			return this.decodeString(bytes, this.options.encoding);
+		}
 	}
 
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {
-		const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
-		const stringBytes = this.encodeString(parsed[this.name] as string, this.options.encoding);
-		const terminatedBuffer = new Uint8Array(length);
+		if (this.options.length === undefined && this.options.zeroTerminated === undefined) {
+			throw new Error(`Failed to encode field '${this.name}'. One of 'options.length' or 'options.zeroTerminated' must be set`);
+		}
 
-		terminatedBuffer.set(stringBytes);
-		terminatedBuffer.forEach(byte => stream.writeUint8(byte));
+		if (this.options.zeroTerminated) {
+			const stringBytes = this.encodeString(parsed[this.name] as string, this.options.encoding);
+			const terminatorSize = this.getTerminatorSize(this.options.encoding);
+			stringBytes.forEach(byte => stream.writeUint8(byte));
+
+			for (let i = 0; i < terminatorSize; i++) {
+				stream.writeUint8(0);
+			}
+		} else {
+			const length = getLengthFromValueOrFieldName(this.options.length!, parsed, this.name);
+			const stringBytes = this.encodeString(parsed[this.name] as string, this.options.encoding);
+			const terminatedBuffer = new Uint8Array(length);
+
+			terminatedBuffer.set(stringBytes);
+			terminatedBuffer.forEach(byte => stream.writeUint8(byte));
+		}
 	}
 }
