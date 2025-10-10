@@ -2,7 +2,7 @@
   "name": "@pretendonetwork/binary-parser",
   "description": "Type-safe binary/struct parser and encoder with an API inspired by https://npmjs.com/binary-parser, bit-level operations, and Zod-like type inference.",
   "version": "1.0.0",
-	"repository": "github:PretendoNetwork/binary-parser",
+  "repository": "github:PretendoNetwork/binary-parser",
   "type": "module",
   "main": "./dist/parser.cjs",
   "module": "./dist/parser.js",
@@ -45,7 +45,8 @@
   "scripts": {
     "lint": "eslint src",
     "lint:fix": "eslint --fix src",
-    "build": "tsup"
+    "build": "tsup",
+    "test": "npx vitest run"
   },
   "keywords": [],
   "author": "",
@@ -58,6 +59,7 @@
     "@types/node": "^24.7.0",
     "eslint": "^9.37.0",
     "tsup": "^8.5.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
   }
 }
