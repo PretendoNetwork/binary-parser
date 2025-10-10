@@ -28,6 +28,7 @@ type StringFieldOptions = {
 	zeroTerminated?: boolean;
 	encoding?: TextDecoderEncoding | BufferEncoding;
 	stripNull?: boolean;
+	greedy?: boolean;
 };
 
 export default StringFieldOptions;

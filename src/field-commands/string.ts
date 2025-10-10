@@ -121,10 +121,6 @@ export default class StringFieldCommand {
 	}
 
 	parse(stream: BitStream, parsed: Record<string, unknown>): string {
-		if (this.options.length === undefined && this.options.zeroTerminated === undefined) {
-			throw new Error(`Failed to decode field '${this.name}'. One of 'options.length' or 'options.zeroTerminated' must be set`);
-		}
-
 		let string: string;
 
 		if (this.options.zeroTerminated) {
@@ -150,11 +146,19 @@ export default class StringFieldCommand {
 			}
 
 			string = this.decodeString(new Uint8Array(bytes), this.options.encoding);
-		} else {
+		} else if (this.options.length) {
 			const length = getLengthFromValueOrFieldName(this.options.length!, parsed, this.name);
 			const bytes = new Uint8Array(stream.readArrayBuffer(length));
 
 			string = this.decodeString(bytes, this.options.encoding);
+		} else if (this.options.greedy) {
+			const byteLength = stream.length / 8;
+			const remaining = byteLength - stream.byteIndex;
+			const bytes = new Uint8Array(stream.readArrayBuffer(remaining));
+
+			string = this.decodeString(bytes, this.options.encoding);
+		} else {
+			throw new Error(`Failed to decode field '${this.name}'. One of 'options.length', 'options.zeroTerminated' or 'options.greedy' must be set`);
 		}
 
 		if (this.options.stripNull) {
