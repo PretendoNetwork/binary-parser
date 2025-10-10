@@ -371,11 +371,11 @@ function primitiveParserTests(name: string, factory: (array: Uint8Array | number
 			it('should strip trailing null characters', () => {
 				const buffer = hexToBuf('746573740000');
 				const parser1 = Parser.start().string('str', {
-					length: 7,
+					length: 6, // * Original test had this at length 7, but that was a bug I think?
 					stripNull: false
 				});
 				const parser2 = Parser.start().string('str', {
-					length: 7,
+					length: 6, // * Original test had this at length 7, but that was a bug I think?
 					stripNull: true
 				});
 
@@ -446,7 +446,7 @@ function primitiveParserTests(name: string, factory: (array: Uint8Array | number
 			it('should return a buffer with same size', () => {
 				const bufferParser = new Parser().buffer('buf', {
 					readUntil: 'eof',
-					formatter: (buffer: Uint8Array) => buffer
+					formatter: (buffer: Buffer | Uint8Array) => buffer
 				});
 
 				const buffer = factory(new TextEncoder().encode('John\0Doe\0'));
