@@ -7,6 +7,7 @@ export default class BufferFieldCommand {
 	public name: string;
 	public options: BufferFieldOptions;
 	public bits: number;
+	public returnBuffer = false;
 
 	constructor(settings: { name: string; options: BufferFieldOptions; bits: number; }) {
 		this.name = settings.name;
@@ -14,16 +15,16 @@ export default class BufferFieldCommand {
 		this.bits = settings.bits;
 	}
 
-	parse(stream: BitStream, parsed: Record<string, unknown>): Buffer {
-		let buffer: Buffer;
+	parse(stream: BitStream, parsed: Record<string, unknown>): Buffer | Uint8Array {
+		let bytes!: Uint8Array;
 
 		if (this.options.readUntil && typeof this.options.readUntil === 'string' && this.options.readUntil === 'eof') {
 			const byteLength = stream.length / 8;
 			const remaining = byteLength - stream.byteIndex;
 
-			buffer = Buffer.from(stream.readArrayBuffer(remaining));
+			bytes = stream.readArrayBuffer(remaining);
 		} else if (this.options.readUntil && typeof this.options.readUntil === 'function') {
-			const bytes: number[] = [];
+			const tempBytes: number[] = [];
 			const byteLength = stream.length / 8;
 
 			while (stream.byteIndex < byteLength) {
@@ -33,18 +34,18 @@ export default class BufferFieldCommand {
 					break;
 				}
 
-				bytes.push(byte);
+				tempBytes.push(byte);
 			}
 
-			buffer = Buffer.from(bytes);
+			bytes = new Uint8Array(tempBytes);
 		} else if (this.options.length) {
 			const length = getLengthFromValueOrFieldName(this.options.length, parsed, this.name);
-			buffer = Buffer.from(stream.readArrayBuffer(length));
+			bytes = stream.readArrayBuffer(length);
 		} else {
 			throw new Error(`Failed to decode field '${this.name}'. One of 'options.length' or 'options.readUntil' must be set. If using 'options.readUntil', it must be either 'eof' or a function which returns a boolean`);
 		}
 
-		return buffer;
+		return this.returnBuffer ? Buffer.from(bytes) : bytes;
 	}
 
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {

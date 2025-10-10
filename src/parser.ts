@@ -1791,7 +1791,9 @@ export class Parser<T extends object = Record<never, never>> {
 	}
 
 	/**
-	 * Reads a `Buffer` of data of size `options.length`
+	 * Reads a `Buffer` or `Uint8Array` of data of size `options.length`.
+	 * If the input of `parse`/`safeParse` is `Buffer`, this returns a `Buffer`.
+	 * Otherwise this returns a `Uint8Array`
 	 *
 	 * @param name - The name of the decoded field
 	 * @param options - Buffer reading options
@@ -1809,14 +1811,14 @@ export class Parser<T extends object = Record<never, never>> {
 	 * // { data: <Buffer 01 02 03 04> }
 	 * ```
 	 */
-	public buffer<K extends string>(name: K, options: BufferFieldOptions): Parser<T & { [P in K]: Buffer }> {
+	public buffer<K extends string>(name: K, options: BufferFieldOptions): Parser<T & { [P in K]: Buffer | Uint8Array }> {
 		this.commands.push(new BufferFieldCommand({
 			name: name,
 			options: options,
 			bits: typeof options.length === 'number' ? options.length * 8 : 0 // * We can't pre-compute the bit size if the length comes from another field, calls to `size()` will be WRONG in these cases
 		}));
 
-		return this as unknown as Parser<T & { [P in K]: Buffer }>;
+		return this as unknown as Parser<T & { [P in K]: Buffer | Uint8Array }>;
 	}
 
 	/**
@@ -2209,6 +2211,12 @@ export class Parser<T extends object = Record<never, never>> {
 			}
 
 			if ('name' in command) {
+				if (command instanceof BufferFieldCommand) {
+					if (typeof Buffer !== 'undefined' && Buffer.isBuffer(data)) {
+						command.returnBuffer = true;
+					}
+				}
+
 				let value = command.parse(stream, result);
 
 				if ('options' in command && command.options && 'min' in command.options) {

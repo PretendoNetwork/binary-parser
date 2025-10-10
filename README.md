@@ -542,7 +542,7 @@ Reads a signed 64-bit float ("double") into the `name` field. This value will *a
 
 #### `buffer(name: string, options: BufferFieldOptions)`
 
-Reads a NodeJS `Buffer` into the `name` field. The size of the value is determined by [`options`](#bufferfieldoptions). Not usable in browser contexts. For browsers, use [`array`](#arrayname-string-options-arrayfieldoptions) with the type `utf8`.
+Reads either a NodeJS `Buffer` or standard `Uint8Array` into the `name` field. If the input of `parse`/`safeParse` is a NodeJS `Buffer`, this returns a `Buffer`. Otherwise this returns a `Uint8Array`. The size of the value is determined by [`options`](#bufferfieldoptions). Not usable in browser contexts. For browsers, use [`array`](#arrayname-string-options-arrayfieldoptions) with the type `utf8`.
 
 #### `string(name: string, options: StringFieldOptions)`
 
