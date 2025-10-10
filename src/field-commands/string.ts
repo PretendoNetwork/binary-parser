@@ -135,6 +135,10 @@ export default class StringFieldCommand {
 				const byte = stream.readUint8();
 				bytes.push(byte);
 
+				if (this.options.length && bytes.length === this.options.length) {
+					break;
+				}
+
 				if (bytes.length >= terminatorSize) {
 					const isTerminator = bytes.slice(-terminatorSize).every(b => b === 0);
 
