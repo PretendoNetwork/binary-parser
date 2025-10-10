@@ -27,6 +27,7 @@ type StringFieldOptions = {
 	length?: number | string;
 	zeroTerminated?: boolean;
 	encoding?: TextDecoderEncoding | BufferEncoding;
+	stripNull?: boolean;
 };
 
 export default StringFieldOptions;

@@ -125,6 +125,8 @@ export default class StringFieldCommand {
 			throw new Error(`Failed to decode field '${this.name}'. One of 'options.length' or 'options.zeroTerminated' must be set`);
 		}
 
+		let string: string;
+
 		if (this.options.zeroTerminated) {
 			const terminatorSize = this.getTerminatorSize(this.options.encoding);
 			const bytes: number[] = [];
@@ -143,13 +145,19 @@ export default class StringFieldCommand {
 				}
 			}
 
-			return this.decodeString(new Uint8Array(bytes), this.options.encoding);
+			string = this.decodeString(new Uint8Array(bytes), this.options.encoding);
 		} else {
 			const length = getLengthFromValueOrFieldName(this.options.length!, parsed, this.name);
 			const bytes = new Uint8Array(stream.readArrayBuffer(length));
 
-			return this.decodeString(bytes, this.options.encoding);
+			string = this.decodeString(bytes, this.options.encoding);
 		}
+
+		if (this.options.stripNull) {
+			string = string.replace(/\0.*$/, '');
+		}
+
+		return string;
 	}
 
 	encode(stream: BitStream, parsed: Record<string, unknown>): void {

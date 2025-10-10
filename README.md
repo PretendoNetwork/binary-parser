@@ -635,12 +635,14 @@ type StringFieldOptions = {
 	length?: number | string;
 	zeroTerminated?: boolean;
 	encoding?: TextDecoderEncoding | BufferEncoding;
+	stripNull?: boolean;
 };
 ```
 
 - `length` - The length of the string in bytes, regardless of encoding. If `number`, the value is assumed to be full bytes. If `string`, the value is assumed to be the name of an already parsed field (such as a "size" field). If `string` and the value is either not parsed, or the target field value is not a number, an error is thrown. One of `length` or `zeroTerminated` MUST be set.
 - `zeroTerminated` - If set, read until a null terminator is found. One of `length` or `zeroTerminated` MUST be set.
 - `encoding` - If not set, defaults to `utf-8`. The fields string encoding. Due to limitations with `TextEncoder` only supporting `utf-8` strings, only a subset of `TextDecoderEncoding` is actually implemented at this time. Supported values are `hex`, `base64`, `base64url`, `utf-8`, `utf8`, `ascii`, `utf-16le`, `utf16le`, `ucs2`, `ucs-2`, `utf-16be`, and `latin1`. If an encoding is used that is not supported, an error is thrown.
+- `stripNull` - If set, remove all trailing null bytes from the end of the string.
 
 #### `NestFieldOptions`
 
